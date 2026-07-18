@@ -1,0 +1,8 @@
+{
+  "name": "Disparador Notificações",
+  "short_name": "Disparador",
+  "display": "standalone",
+  "start_url": "/",
+  "background_color": "#ffffff",
+  "theme_color": "#007AFF"
+}

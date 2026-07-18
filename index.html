@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Disparador</title>
+  <!-- Link para o manifest é obrigatório para ser considerado um PWA -->
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; background-color: #f0f2f5; }
+    .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 90%; max-width: 400px; text-align: center; }
+    input[type="text"], input[type="file"] { width: 100%; margin-bottom: 20px; padding: 10px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; }
+    button { background-color: #007AFF; color: white; border: none; padding: 15px 20px; width: 100%; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    button:active { background-color: #005bb5; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Disparador Web 🔔</h2>
+    <input type="text" id="mensagem" placeholder="Digite sua notificação...">
+    <input type="file" id="foto" accept="image/*">
+    <button onclick="prepararNotificacao()">Disparar Notificação</button>
+  </div>
+
+  <script>
+    // Registra o Service Worker (Obrigatório para PWA e notificações mobile)
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+
+    async function pedirPermissao() {
+      if (Notification.permission !== 'granted') {
+        await Notification.requestPermission();
+      }
+    }
+
+    async function prepararNotificacao() {
+      const mensagem = document.getElementById('mensagem').value;
+      const fileInput = document.getElementById('foto').files[0];
+
+      if (!mensagem) {
+        alert("Digite uma mensagem primeiro!");
+        return;
+      }
+
+      await pedirPermissao();
+
+      if (Notification.permission === 'granted') {
+        if (fileInput) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            disparar(mensagem, e.target.result);
+          }
+          reader.readAsDataURL(fileInput); // Converte a imagem para Base64
+        } else {
+          disparar(mensagem, null);
+        }
+      } else {
+        alert("Você precisa permitir as notificações nos ajustes do iOS.");
+      }
+    }
+
+    function disparar(mensagem, imagemBase64) {
+      navigator.serviceWorker.ready.then(registration => {
+        registration.showNotification('Nova Notificação!', {
+          body: mensagem,
+          icon: imagemBase64, // Ícone pequeno
+          image: imagemBase64 // Imagem grande em anexo
+        });
+      });
+    }
+  </script>
+</body>
+</html>
